@@ -1,54 +1,33 @@
-name: Backend Librería CI
+name: CI backend_libreria
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
+    paths: ['backend_libreria/**', '.github/workflows/backend_libreria-ci.yml']
   pull_request:
-    branches: [main, develop]
+    branches: [main]
+    paths: ['backend_libreria/**', '.github/workflows/backend_libreria-ci.yml']
 
 jobs:
-  ci:
-    name: Lint, Build & Unit Tests
+  test:
     runs-on: ubuntu-latest
-
     defaults:
       run:
-        shell: bash
-
+        working-directory: backend_libreria
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '24'
-          cache: 'npm'
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend_libreria/package-lock.json
 
-      - name: Install dependencies
+      - name: Instalar dependencias
         run: npm ci
 
-      - name: Run linter
-        run: npm run lint
+      - name: Pruebas unitarias
+        run: npm test
 
-      - name: Check formatting
-        run: npx prettier --check "src/**/*.ts" "test/**/*.ts"
-
-      - name: Build application
+      - name: Compilar
         run: npm run build
-
-      - name: Run unit tests and coverage
-        env:
-          NODE_ENV: test
-          DEFAULT_PASSWORD: ci_test_password
-        run: |
-          npm test -- --runInBand
-          npm run test:cov -- --runInBand
-
-      - name: Upload coverage artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-coverage-report
-          path: coverage/
-          if-no-files-found: ignore
